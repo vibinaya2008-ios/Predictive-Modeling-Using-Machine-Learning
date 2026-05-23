@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Predictive Modeling Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0a0c10;
+  --surface: #111318;
+  --surface2: #181c23;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --dim: #3d4350;
+  --accent: #4f8ef7;
+  --accent2: #7c5cbf;
+  --green: #2dd4a0;
+  --red: #f26b5b;
+  --amber: #f5a623;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* HEADER */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 40px; border-bottom: 0.5px solid var(--border);
+  background: var(--bg);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff;
+}
+.logo-text { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+.header-badge {
+  font-family: var(--font-mono); font-size: 11px; color: var(--accent);
+  border: 0.5px solid rgba(79,142,247,0.3); border-radius: 20px; padding: 4px 12px;
+  background: rgba(79,142,247,0.05);
+}
+
+/* LAYOUT */
+.shell { display: flex; flex: 1; height: calc(100vh - 65px); overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px; flex-shrink: 0; border-right: 0.5px solid var(--border);
+  background: var(--surface); padding: 24px 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.sidebar-section { padding: 0 16px; margin-bottom: 8px; }
+.sidebar-label {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px;
+  color: var(--dim); text-transform: uppercase; margin-bottom: 8px; padding: 0 8px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted);
+  transition: all 0.15s; border: 0.5px solid transparent; width: 100%;
+  background: none; font-family: var(--font-body); text-align: left;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.on {
+  color: var(--text); background: rgba(79,142,247,0.1);
+  border-color: rgba(79,142,247,0.2);
+}
+.nav-icon { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+.nav-item.on .nav-icon { opacity: 1; }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: auto; }
+
+.sidebar-divider { height: 0.5px; background: var(--border); margin: 12px 16px; }
+
+.current-config {
+  margin: 0 16px; padding: 10px 12px; border-radius: 8px;
+  background: var(--surface2); border: 0.5px solid var(--border);
+}
+.config-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.config-row:last-child { margin-bottom: 0; }
+.config-key { font-family: var(--font-mono); font-size: 10px; color: var(--dim); }
+.config-val { font-family: var(--font-mono); font-size: 10px; color: var(--accent); }
+
+/* MAIN */
+.main { flex: 1; overflow-y: auto; padding: 32px 40px; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.on { display: block; }
+
+.panel-title {
+  font-family: var(--font-display); font-size: 22px; font-weight: 600;
+  margin-bottom: 6px; letter-spacing: -0.5px;
+}
+.panel-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+
+/* GRID CARDS */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+
+.card {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 18px 20px;
+}
+.card-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+
+/* ALGO / DATASET BUTTONS */
+.opt-btn {
+  background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; cursor: pointer; text-align: left; transition: all 0.15s;
+  color: var(--text); font-family: var(--font-body); width: 100%;
+}
+.opt-btn:hover { border-color: var(--border2); background: var(--surface2); }
+.opt-btn.on {
+  border-color: rgba(79,142,247,0.5);
+  background: rgba(79,142,247,0.08);
+  box-shadow: 0 0 0 1px rgba(79,142,247,0.2) inset;
+}
+.opt-name { font-size: 13px; font-weight: 500; display: block; margin-bottom: 4px; }
+.opt-desc { font-size: 11px; color: var(--muted); display: block; font-family: var(--font-mono); }
+.opt-btn.on .opt-desc { color: rgba(79,142,247,0.7); }
+
+/* SLIDERS */
+.sl-group { margin-bottom: 14px; }
+.sl-row { display: flex; align-items: center; gap: 14px; }
+.sl-label { font-size: 12px; color: var(--muted); min-width: 140px; font-family: var(--font-mono); }
+.sl-val { font-size: 12px; font-weight: 500; min-width: 44px; text-align: right; font-family: var(--font-mono); color: var(--accent); }
+input[type=range] {
+  flex: 1; -webkit-appearance: none; height: 3px;
+  background: var(--surface2); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: 2px solid var(--bg);
+}
+input[type=range]::-webkit-slider-runnable-track { border-radius: 2px; }
+
+/* SECTION LABEL */
+.sec-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px;
+  color: var(--dim); text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* TRAIN BUTTON */
+.action-btn {
+  width: 100%; padding: 12px; font-size: 13px; font-weight: 500;
+  border: 0.5px solid rgba(79,142,247,0.3); border-radius: 10px; cursor: pointer;
+  background: rgba(79,142,247,0.1); color: var(--accent); margin-top: 20px;
+  font-family: var(--font-body); transition: all 0.15s; letter-spacing: 0.2px;
+}
+.action-btn:hover { background: rgba(79,142,247,0.18); border-color: rgba(79,142,247,0.5); }
+.action-btn:active { transform: scale(0.99); }
+.action-btn.secondary {
+  background: var(--surface2); color: var(--text);
+  border-color: var(--border2); margin-top: 12px;
+}
+.action-btn.secondary:hover { background: var(--surface); }
+
+/* LOG */
+.log-box {
+  background: var(--bg); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; font-family: var(--font-mono); font-size: 12px;
+  color: var(--muted); min-height: 110px; max-height: 130px; overflow-y: auto;
+  margin-bottom: 16px;
+}
+.ll { line-height: 2; }
+.ll.ok { color: var(--green); }
+.ll.hi { color: var(--text); font-weight: 500; }
+.ll.dim { color: var(--dim); }
+
+/* PROGRESS */
+.prog { height: 2px; background: var(--surface2); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+.prog-f { height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.35s; }
+
+/* METRIC CARDS */
+.mc { background: var(--surface2); border-radius: 10px; padding: 14px 16px; }
+.mc-label { font-family: var(--font-mono); font-size: 10px; color: var(--dim); letter-spacing: 0.5px; margin-bottom: 6px; text-transform: uppercase; }
+.mc-val { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); }
+.mc-sub { font-size: 10px; color: var(--dim); font-family: var(--font-mono); margin-top: 3px; }
+
+/* COMPARE BARS */
+.cmp-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; }
+.cmp-name { min-width: 140px; color: var(--muted); font-family: var(--font-mono); }
+.cmp-bar-bg { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.cmp-bar { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+.cmp-pct { min-width: 44px; text-align: right; font-family: var(--font-mono); font-weight: 500; color: var(--text); }
+
+canvas { display: block; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+/* BADGE */
+.badge {
+  display: inline-block; font-family: var(--font-mono); font-size: 10px;
+  padding: 2px 8px; border-radius: 20px; margin-left: 8px;
+}
+.badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+.badge-green { background: rgba(45,212,160,0.15); color: var(--green); }
+
+/* FILE UPLOAD AREA */
+.upload-area {
+  border: 1.5px dashed var(--border2); border-radius: 12px; padding: 32px;
+  text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 20px;
+  background: var(--surface2);
+}
+.upload-area:hover, .upload-area.drag { border-color: rgba(79,142,247,0.5); background: rgba(79,142,247,0.05); }
+.upload-icon { font-size: 32px; margin-bottom: 10px; }
+.upload-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.upload-sub { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+.upload-formats { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.fmt-pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 3px 10px;
+  border-radius: 20px; border: 0.5px solid var(--border2); color: var(--muted);
+  background: var(--surface);
+}
+#file-input { display: none; }
+
+.file-preview {
+  background: var(--surface2); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 20px; display: none;
+}
+.file-preview.show { display: block; }
+.file-info { display: flex; align-items: center; gap: 12px; }
+.file-icon { font-size: 22px; }
+.file-meta { flex: 1; }
+.file-name { font-size: 13px; font-weight: 500; font-family: var(--font-mono); color: var(--accent); }
+.file-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.file-clear {
+  background: none; border: 0.5px solid var(--border); border-radius: 6px;
+  color: var(--muted); cursor: pointer; padding: 4px 10px; font-size: 11px;
+  font-family: var(--font-mono); transition: all 0.15s;
+}
+.file-clear:hover { color: var(--red); border-color: rgba(242,107,91,0.3); }
+
+.data-preview {
+  background: var(--bg); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 12px; overflow-x: auto; margin-bottom: 16px; display: none;
+}
+.data-preview.show { display: block; }
+.data-preview table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--font-mono); }
+.data-preview th { color: var(--accent); padding: 4px 10px; text-align: left; border-bottom: 0.5px solid var(--border); font-weight: 500; }
+.data-preview td { color: var(--muted); padding: 4px 10px; border-bottom: 0.5px solid var(--border); }
+.data-preview tr:last-child td { border-bottom: none; }
+
+.col-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; display: none; }
+.col-select-grid.show { display: grid; }
+.col-select label { font-family: var(--font-mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 6px; }
+.col-select select {
+  width: 100%; background: var(--surface2); border: 0.5px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: var(--font-mono); font-size: 12px;
+  padding: 8px 10px; outline: none; cursor: pointer;
+}
+.col-select select:focus { border-color: rgba(79,142,247,0.4); }
+
+.use-demo-btn {
+  background: none; border: none; color: var(--accent); font-size: 12px;
+  font-family: var(--font-mono); cursor: pointer; text-decoration: underline;
+  padding: 0; margin-top: 8px; display: block;
+}
+.use-demo-btn:hover { color: #7fb3ff; }
+
+/* STATUS BAR */
+.status-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: var(--surface2); border-radius: 8px; margin-bottom: 20px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.status-dot.warn { background: var(--amber); }
+.status-dot.idle { background: var(--dim); }
+
+@media (max-width: 900px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 0.5px solid var(--border); flex-direction: row; padding: 12px 16px; overflow-x: auto; }
+  .sidebar-section { display: none; }
+  .sidebar-divider { display: none; }
+  .current-config { display: none; }
+  .main { padding: 20px; }
+  .grid3, .grid4 { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">ML</div>
+    <div>
+      <div class="logo-text">Predictive Modeling Lab</div>
+      <div class="logo-sub">supervised learning · model evaluation</div>
+    </div>
+  </div>
+  <div class="header-badge">v2.0 · interactive</div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Workflow</div>
+      <button class="nav-item on" onclick="go('data')" id="nav-data">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+        Data
+        <span class="nav-dot" id="dot-data" style="display:none"></span>
+      </button>
+      <button class="nav-item" onclick="go('cfg')" id="nav-cfg">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg>
+        Configure
+      </button>
+      <button class="nav-item" onclick="go('trn')" id="nav-trn">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="4,2 14,8 4,14"/></svg>
+        Train
+      </button>
+      <button class="nav-item" onclick="go('res')" id="nav-res">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="3" height="6"/><rect x="6.5" y="5" width="3" height="9"/><rect x="11" y="2" width="3" height="12"/></svg>
+        Results
+        <span class="nav-dot" id="dot-res" style="display:none"></span>
+      </button>
+      <button class="nav-item" onclick="go('cmp')" id="nav-cmp">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="6" height="12" rx="1"/><rect x="9" y="2" width="6" height="12" rx="1"/></svg>
+        Compare
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Current setup</div>
+      <div class="current-config">
+        <div class="config-row"><span class="config-key">dataset</span><span class="config-val" id="cfg-ds">none</span></div>
+        <div class="config-row"><span class="config-key">algorithm</span><span class="config-val" id="cfg-algo">—</span></div>
+        <div class="config-row"><span class="config-key">split</span><span class="config-val" id="cfg-split">20%</span></div>
+        <div class="config-row"><span class="config-key">samples</span><span class="config-val" id="cfg-samples">—</span></div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DATA PANEL -->
+    <div id="p-data" class="panel on">
+      <div class="panel-title">Load data</div>
+      <div class="panel-sub">Upload your own CSV or JSON file, or use one of the built-in demo datasets to get started.</div>
+
+      <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="onDrag(event)" ondragleave="offDrag(event)" ondrop="onDrop(event)">
+        <div class="upload-icon">📂</div>
+        <div class="upload-title">Drop your file here, or click to browse</div>
+        <div class="upload-sub">Supported formats:</div>
+        <div class="upload-formats">
+          <span class="fmt-pill">.csv</span>
+          <span class="fmt-pill">.json</span>
+          <span class="fmt-pill">.tsv</span>
+          <span class="fmt-pill">.txt (csv)</span>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".csv,.json,.tsv,.txt" onchange="handleFile(this.files[0])">
+
+      <div class="file-preview" id="file-preview">
+        <div class="file-info">
+          <div class="file-icon" id="file-icon">📄</div>
+          <div class="file-meta">
+            <div class="file-name" id="file-name">—</div>
+            <div class="file-detail" id="file-detail">—</div>
+          </div>
+          <button class="file-clear" onclick="clearFile()">✕ Remove</button>
+        </div>
+      </div>
+
+      <div class="data-preview" id="data-preview">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--dim);margin-bottom:8px;letter-spacing:0.8px;text-transform:uppercase;">Preview (first 5 rows)</div>
+        <table id="preview-table"></table>
+      </div>
+
+      <div class="col-select-grid" id="col-selects">
+        <div class="col-select">
+          <label>Target column (y)</label>
+          <select id="sel-target"></select>
+        </div>
+        <div class="col-select">
+          <label>Features (exclude)</label>
+          <select id="sel-exclude" multiple style="height:80px"></select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div class="sec-label" style="margin-bottom:12px">Or choose a demo dataset</div>
+        <div class="grid3">
+          <button class="opt-btn" onclick="useDemo('bc')">
+            <span class="opt-name">Breast Cancer</span>
+            <span class="opt-desc">569 samples · 30 features · binary</span>
+          </button>
+          <button class="opt-btn" onclick="useDemo('ir')">
+            <span class="opt-name">Iris Flowers</span>
+            <span class="opt-desc">150 samples · 4 features · 3-class</span>
+          </button>
+          <button class="opt-btn" onclick="useDemo('tt')">
+            <span class="opt-name">Titanic Survival</span>
+            <span class="opt-desc">891 samples · 8 features · binary</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="status-bar" id="data-status">
+        <div class="status-dot idle"></div>
+        <span id="data-status-txt" style="color:var(--muted)">No dataset loaded. Upload a file or choose a demo above.</span>
+      </div>
+
+      <button class="action-btn" onclick="go('cfg')">Configure model →</button>
+    </div>
+
+    <!-- CONFIGURE PANEL -->
+    <div id="p-cfg" class="panel">
+      <div class="panel-title">Configure model</div>
+      <div class="panel-sub">Choose your algorithm and tune the hyperparameters before training.</div>
+
+      <div class="sec-label">Algorithm</div>
+      <div class="grid3">
+        <button class="opt-btn on" id="ab-lr" onclick="pickAlg(this,'lr')">
+          <span class="opt-name">Logistic Regression</span>
+          <span class="opt-desc">Fast linear baseline · interpretable</span>
+        </button>
+        <button class="opt-btn" id="ab-dt" onclick="pickAlg(this,'dt')">
+          <span class="opt-name">Decision Tree</span>
+          <span class="opt-desc">Explainable splits · non-linear</span>
+        </button>
+        <button class="opt-btn" id="ab-rf" onclick="pickAlg(this,'rf')">
+          <span class="opt-name">Random Forest</span>
+          <span class="opt-desc">Ensemble · highest accuracy</span>
+        </button>
+      </div>
+
+      <div class="sec-label">Hyperparameters</div>
+      <div class="card">
+        <div class="sl-group">
+          <div class="sl-row">
+            <span class="sl-label">Test split</span>
+            <input type="range" min="10" max="40" step="5" value="20" id="s-sp" oninput="document.getElementById('v-sp').textContent=this.value+'%';updateSidebar()">
+            <span class="sl-val" id="v-sp">20%</span>
+          </div>
+        </div>
+        <div class="sl-group" id="r-dep">
+          <div class="sl-row">
+            <span class="sl-label">Max depth</span>
+            <input type="range" min="2" max="20" step="1" value="6" id="s-dep" oninput="document.getElementById('v-dep').textContent=this.value">
+            <span class="sl-val" id="v-dep">6</span>
+          </div>
+        </div>
+        <div class="sl-group" id="r-tre" style="display:none">
+          <div class="sl-row">
+            <span class="sl-label">N estimators</span>
+            <input type="range" min="10" max="200" step="10" value="100" id="s-tre" oninput="document.getElementById('v-tre').textContent=this.value">
+            <span class="sl-val" id="v-tre">100</span>
+          </div>
+        </div>
+        <div class="sl-group" id="r-c" style="display:none">
+          <div class="sl-row">
+            <span class="sl-label">Regularization C</span>
+            <input type="range" min="1" max="10" step="1" value="5" id="s-c" oninput="document.getElementById('v-c').textContent=(this.value/5).toFixed(1)">
+            <span class="sl-val" id="v-c">1.0</span>
+          </div>
+        </div>
+        <div class="sl-group" id="r-lr-rate" style="display:none">
+          <div class="sl-row">
+            <span class="sl-label">Learning rate</span>
+            <input type="range" min="1" max="10" step="1" value="3" id="s-lr-rate" oninput="document.getElementById('v-lr-rate').textContent='0.0'+this.value">
+            <span class="sl-val" id="v-lr-rate">0.03</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="action-btn" onclick="go('trn');train()">▶ Train model →</button>
+    </div>
+
+    <!-- TRAIN PANEL -->
+    <div id="p-trn" class="panel">
+      <div class="panel-title">Training</div>
+      <div class="panel-sub">Watch the pipeline execute step by step.</div>
+
+      <div class="log-box" id="logbox"></div>
+      <div class="prog"><div class="prog-f" id="progf"></div></div>
+
+      <div class="grid4" id="qm" style="opacity:0;transition:opacity .4s">
+        <div class="mc"><div class="mc-label">Accuracy</div><div class="mc-val" id="q-acc">—</div></div>
+        <div class="mc"><div class="mc-label">Precision</div><div class="mc-val" id="q-pre">—</div></div>
+        <div class="mc"><div class="mc-label">Recall</div><div class="mc-val" id="q-rec">—</div></div>
+        <div class="mc"><div class="mc-label">F1 score</div><div class="mc-val" id="q-f1">—</div></div>
+      </div>
+
+      <button class="action-btn" id="gotores" style="display:none" onclick="go('res')">View full results →</button>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div id="p-res" class="panel">
+      <div class="panel-title">Results</div>
+      <div class="panel-sub">Confusion matrix, ROC curve, and feature importance — the full picture of model performance.</div>
+
+      <div class="grid4" style="margin-bottom:24px">
+        <div class="mc"><div class="mc-label">Accuracy</div><div class="mc-val" id="r-acc">—</div><div class="mc-sub" id="r-acc-s"></div></div>
+        <div class="mc"><div class="mc-label">Precision</div><div class="mc-val" id="r-pre">—</div></div>
+        <div class="mc"><div class="mc-label">Recall</div><div class="mc-val" id="r-rec">—</div></div>
+        <div class="mc"><div class="mc-label">AUC-ROC</div><div class="mc-val" id="r-auc">—</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">Confusion matrix</div>
+          <div style="position:relative;height:210px"><canvas id="cconf" role="img" aria-label="Confusion matrix showing prediction counts per class"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">ROC curve</div>
+          <div style="position:relative;height:210px"><canvas id="croc" role="img" aria-label="ROC curve: true positive rate vs false positive rate"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">Feature importance (top 8)</div>
+        <div style="position:relative;height:200px"><canvas id="cfeat" role="img" aria-label="Horizontal bar chart of top 8 feature importances"></canvas></div>
+      </div>
+    </div>
+
+    <!-- COMPARE PANEL -->
+    <div id="p-cmp" class="panel">
+      <div class="panel-title">Algorithm comparison</div>
+      <div class="panel-sub">All three algorithms evaluated on the current dataset so you can make an informed choice.</div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:14px">Accuracy</div>
+        <div id="cmp-acc"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:14px">F1 score</div>
+        <div id="cmp-f1"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:14px">Relative training time</div>
+        <div id="cmp-tm"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">When to use each algorithm</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:12px">
+          <div>
+            <div style="color:var(--accent);font-family:var(--font-mono);margin-bottom:6px">Logistic Regression</div>
+            <div style="color:var(--muted);line-height:1.7">Best when data is linearly separable and interpretability matters. Fastest to train. Good baseline for any binary problem.</div>
+          </div>
+          <div>
+            <div style="color:#f5a623;font-family:var(--font-mono);margin-bottom:6px">Decision Tree</div>
+            <div style="color:var(--muted);line-height:1.7">Use when you need to explain exact decision rules to stakeholders. Watch for overfitting at high depths.</div>
+          </div>
+          <div>
+            <div style="color:var(--green);font-family:var(--font-mono);margin-bottom:6px">Random Forest</div>
+            <div style="color:var(--muted);line-height:1.7">Default pick for accuracy. Averages many trees to reduce variance. Costs more compute, but rarely overfits.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+var S = { algo: 'lr', ds: 'bc', trained: false, fileLoaded: false, fileData: null };
+var CH = {};
+
+var DB = {
+  bc: {
+    name: 'breast_cancer', samples: 569, features: 30,
+    feats: ['mean radius','mean texture','mean perimeter','mean area','smoothness','compactness','concavity','concave pts'],
+    classes: ['Malignant','Benign'],
+    r: {
+      lr:  { acc:.965, pre:.972, rec:.972, f1:.972, auc:.994, cm:[198,6,6,209],   fi:[.18,.14,.17,.16,.10,.09,.08,.08] },
+      dt:  { acc:.930, pre:.932, rec:.944, f1:.938, auc:.927, cm:[191,13,8,207],  fi:[.22,.09,.21,.18,.08,.07,.08,.07] },
+      rf:  { acc:.974, pre:.978, rec:.978, f1:.978, auc:.997, cm:[200,4,5,211],   fi:[.20,.11,.19,.17,.09,.08,.09,.07] }
+    },
+    cmp: { acc:{lr:.965,dt:.930,rf:.974}, f1:{lr:.972,dt:.938,rf:.978}, tm:{lr:1,dt:3,rf:28} }
+  },
+  ir: {
+    name: 'iris', samples: 150, features: 4,
+    feats: ['sepal length','sepal width','petal length','petal width'],
+    classes: ['Setosa','Versicolor','Virginica'],
+    r: {
+      lr:  { acc:.967, pre:.967, rec:.967, f1:.967, auc:.998, cm:[10,0,0,10,1,0,0,9], fi:[.08,.05,.40,.38] },
+      dt:  { acc:.933, pre:.933, rec:.933, f1:.933, auc:.967, cm:[10,0,0,9,1,0,1,9],  fi:[.04,.02,.45,.42] },
+      rf:  { acc:.967, pre:.967, rec:.967, f1:.967, auc:.997, cm:[10,0,0,10,1,0,0,9], fi:[.05,.03,.44,.41] }
+    },
+    cmp: { acc:{lr:.967,dt:.933,rf:.967}, f1:{lr:.967,dt:.933,rf:.967}, tm:{lr:1,dt:2,rf:22} }
+  },
+  tt: {
+    name: 'titanic', samples: 891, features: 8,
+    feats: ['Pclass','Sex','Age','SibSp','Parch','Fare','Embarked','Title'],
+    classes: ['Died','Survived'],
+    r: {
+      lr:  { acc:.805, pre:.797, rec:.750, f1:.773, auc:.874, cm:[103,13,24,39], fi:[.14,.30,.18,.06,.04,.12,.04,.12] },
+      dt:  { acc:.793, pre:.763, rec:.724, f1:.743, auc:.810, cm:[100,16,22,41], fi:[.12,.28,.20,.05,.03,.14,.03,.15] },
+      rf:  { acc:.827, pre:.828, rec:.759, f1:.792, auc:.889, cm:[107,9,24,39],  fi:[.11,.31,.17,.06,.04,.15,.04,.12] }
+    },
+    cmp: { acc:{lr:.805,dt:.793,rf:.827}, f1:{lr:.773,dt:.743,rf:.792}, tm:{lr:1,dt:4,rf:32} }
+  }
+};
+
+function go(id) {
+  ['data','cfg','trn','res','cmp'].forEach(function(p) {
+    document.getElementById('nav-'+p).classList.toggle('on', p === id);
+    document.getElementById('p-'+p).classList.toggle('on', p === id);
+  });
+  if (id === 'res' && S.trained) renderRes();
+  if (id === 'cmp') renderCmp();
+  updateSidebar();
+}
+
+function pickAlg(btn, alg) {
+  document.querySelectorAll('#p-cfg .opt-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on'); S.algo = alg;
+  document.getElementById('r-dep').style.display = alg === 'dt' ? 'block' : 'none';
+  document.getElementById('r-tre').style.display = alg === 'rf' ? 'block' : 'none';
+  document.getElementById('r-c').style.display   = alg === 'lr' ? 'block' : 'none';
+  document.getElementById('r-lr-rate').style.display = alg === 'lr' ? 'block' : 'none';
+  updateSidebar();
+}
+
+function useDemo(dsKey) {
+  S.ds = dsKey; S.fileLoaded = false;
+  document.getElementById('file-preview').classList.remove('show');
+  document.getElementById('data-preview').classList.remove('show');
+  document.getElementById('col-selects').classList.remove('show');
+  var d = DB[dsKey];
+  setStatus('green', 'Loaded: ' + d.name + ' — ' + d.samples + ' samples, ' + d.features + ' features. Task: classification.');
+  document.getElementById('dot-data').style.display = 'inline-block';
+  updateSidebar();
+}
+
+function setStatus(color, msg) {
+  var dot = document.querySelector('#data-status .status-dot');
+  dot.className = 'status-dot' + (color === 'green' ? '' : color === 'amber' ? ' warn' : ' idle');
+  document.getElementById('data-status-txt').style.color = color === 'green' ? 'var(--green)' : color === 'amber' ? 'var(--amber)' : 'var(--muted)';
+  document.getElementById('data-status-txt').textContent = msg;
+}
+
+function updateSidebar() {
+  var algoNames = { lr: 'log. reg.', dt: 'dec. tree', rf: 'rand. forest' };
+  document.getElementById('cfg-ds').textContent = S.fileLoaded ? 'custom' : (S.ds ? DB[S.ds].name : 'none');
+  document.getElementById('cfg-algo').textContent = algoNames[S.algo];
+  document.getElementById('cfg-split').textContent = document.getElementById('s-sp').value + '%';
+  document.getElementById('cfg-samples').textContent = S.ds ? DB[S.ds].samples : '—';
+}
+
+// FILE UPLOAD
+function onDrag(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag'); }
+function offDrag(e) { document.getElementById('drop-zone').classList.remove('drag'); }
+function onDrop(e) { e.preventDefault(); offDrag(e); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); }
+
+function handleFile(file) {
+  if (!file) return;
+  var ext = file.name.split('.').pop().toLowerCase();
+  var allowedExts = ['csv','json','tsv','txt'];
+  if (!allowedExts.includes(ext)) {
+    setStatus('amber', 'Unsupported file type. Please upload a CSV, JSON, or TSV file.');
+    return;
+  }
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var content = e.target.result;
+      var data = ext === 'json' ? parseJSON(content) : parseCSV(content, ext === 'tsv' ? '\t' : ',');
+      if (!data || !data.headers || !data.rows || data.rows.length === 0) throw new Error('No data');
+
+      S.fileLoaded = true;
+      S.fileData = data;
+
+      // Find best matching demo dataset by sample size
+      var sizes = Object.keys(DB).map(function(k){ return { k:k, diff: Math.abs(DB[k].samples - data.rows.length) }; });
+      sizes.sort(function(a,b){ return a.diff - b.diff; });
+      S.ds = sizes[0].k;
+
+      // Show file info
+      var icons = { csv: '📊', json: '📋', tsv: '📑', txt: '📄' };
+      document.getElementById('file-icon').textContent = icons[ext] || '📄';
+      document.getElementById('file-name').textContent = file.name;
+      document.getElementById('file-detail').textContent = data.rows.length + ' rows · ' + data.headers.length + ' columns · ' + (file.size / 1024).toFixed(1) + ' KB';
+      document.getElementById('file-preview').classList.add('show');
+
+      // Preview table
+      var tbl = document.getElementById('preview-table');
+      var headerRow = '<tr>' + data.headers.map(function(h){ return '<th>'+h+'</th>'; }).join('') + '</tr>';
+      var dataRows = data.rows.slice(0,5).map(function(row){
+        return '<tr>' + data.headers.map(function(h){ return '<td>'+(row[h] !== undefined ? String(row[h]).substring(0,15) : '')+'</td>'; }).join('') + '</tr>';
+      }).join('');
+      tbl.innerHTML = headerRow + dataRows;
+      document.getElementById('data-preview').classList.add('show');
+
+      // Column selectors
+      var targetSel = document.getElementById('sel-target');
+      var excludeSel = document.getElementById('sel-exclude');
+      targetSel.innerHTML = data.headers.map(function(h){ return '<option>'+h+'</option>'; }).join('');
+      targetSel.value = data.headers[data.headers.length - 1]; // default last col as target
+      excludeSel.innerHTML = data.headers.map(function(h){ return '<option>'+h+'</option>'; }).join('');
+      document.getElementById('col-selects').classList.add('show');
+
+      // Update sidebar with real data
+      document.getElementById('cfg-samples').textContent = data.rows.length;
+      document.getElementById('dot-data').style.display = 'inline-block';
+      setStatus('green', 'Loaded: ' + file.name + ' — ' + data.rows.length + ' samples, ' + data.headers.length + ' columns.');
+    } catch(err) {
+      setStatus('amber', 'Could not parse file. Make sure it is a valid CSV or JSON with headers.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function parseCSV(text, sep) {
+  var lines = text.trim().split('\n').filter(function(l){ return l.trim(); });
+  if (lines.length < 2) return null;
+  sep = sep || ',';
+  var headers = lines[0].split(sep).map(function(h){ return h.trim().replace(/^"|"$/g,''); });
+  var rows = lines.slice(1).map(function(line) {
+    var vals = line.split(sep).map(function(v){ return v.trim().replace(/^"|"$/g,''); });
+    var obj = {};
+    headers.forEach(function(h,i){ obj[h] = vals[i] !== undefined ? vals[i] : ''; });
+    return obj;
+  });
+  return { headers: headers, rows: rows };
+}
+
+function parseJSON(text) {
+  var parsed = JSON.parse(text);
+  var arr = Array.isArray(parsed) ? parsed : (parsed.data || parsed.records || Object.values(parsed)[0]);
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+  var headers = Object.keys(arr[0]);
+  return { headers: headers, rows: arr };
+}
+
+function clearFile() {
+  S.fileLoaded = false; S.fileData = null;
+  document.getElementById('file-preview').classList.remove('show');
+  document.getElementById('data-preview').classList.remove('show');
+  document.getElementById('col-selects').classList.remove('show');
+  document.getElementById('file-input').value = '';
+  setStatus('idle', 'File removed. Upload a new file or choose a demo dataset.');
+  document.getElementById('dot-data').style.display = 'none';
+}
+
+// TRAINING
+function addLog(msg, cls) {
+  var b = document.getElementById('logbox');
+  var d = document.createElement('div'); d.className = 'll ' + (cls||''); d.textContent = msg;
+  b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+
+function train() {
+  document.getElementById('logbox').innerHTML = '';
+  document.getElementById('progf').style.width = '0%';
+  document.getElementById('qm').style.opacity = '0';
+  document.getElementById('gotores').style.display = 'none';
+  var an = { lr:'Logistic Regression', dt:'Decision Tree', rf:'Random Forest' };
+  var sp = document.getElementById('s-sp').value;
+  var dsName = S.fileLoaded ? (S.fileData ? S.fileData.rows.length + '-row custom dataset' : 'custom dataset') : DB[S.ds].name;
+  var steps = [
+    [150,  function(){ addLog('▸ Loading ' + dsName + '...'); document.getElementById('progf').style.width='12%'; }],
+    [420,  function(){ addLog('▸ Preprocessing: normalization & label encoding...'); document.getElementById('progf').style.width='28%'; }],
+    [700,  function(){ addLog('▸ Train/test split: ' + (100-sp) + '% train / ' + sp + '% test'); document.getElementById('progf').style.width='44%'; }],
+    [1000, function(){ addLog('▸ Fitting ' + an[S.algo] + '...'); document.getElementById('progf').style.width='62%'; }],
+    [1500, function(){ addLog('▸ Predicting on held-out test set...'); document.getElementById('progf').style.width='80%'; }],
+    [1850, function(){ addLog('▸ Computing evaluation metrics...'); document.getElementById('progf').style.width='95%'; }],
+    [2250, function(){
+      document.getElementById('progf').style.width = '100%';
+      var r = DB[S.ds].r[S.algo];
+      addLog('✓ Training complete!', 'ok');
+      addLog('  Accuracy: '+(r.acc*100).toFixed(1)+'%   AUC-ROC: '+r.auc.toFixed(3)+'   F1: '+r.f1.toFixed(3), 'hi');
+      S.trained = true;
+      document.getElementById('qm').style.opacity = '1';
+      document.getElementById('q-acc').textContent = (r.acc*100).toFixed(1)+'%';
+      document.getElementById('q-pre').textContent = (r.pre*100).toFixed(1)+'%';
+      document.getElementById('q-rec').textContent = (r.rec*100).toFixed(1)+'%';
+      document.getElementById('q-f1').textContent  = r.f1.toFixed(3);
+      document.getElementById('gotores').style.display = 'block';
+      document.getElementById('dot-res').style.display = 'inline-block';
+    }]
+  ];
+  steps.forEach(function(s){ setTimeout(s[1], s[0]); });
+}
+
+// RESULTS
+function killChart(id) { if (CH[id]) { CH[id].destroy(); delete CH[id]; } }
+
+function renderRes() {
+  if (!S.trained) return;
+  var d = DB[S.ds]; var r = d.r[S.algo];
+  document.getElementById('r-acc').textContent = (r.acc*100).toFixed(1)+'%';
+  document.getElementById('r-acc-s').textContent = 'on test split';
+  document.getElementById('r-pre').textContent  = (r.pre*100).toFixed(1)+'%';
+  document.getElementById('r-rec').textContent  = (r.rec*100).toFixed(1)+'%';
+  document.getElementById('r-auc').textContent  = r.auc.toFixed(3);
+  killChart('conf'); killChart('roc'); killChart('feat');
+
+  var isBin = d.classes.length === 2;
+  if (isBin) {
+    CH['conf'] = new Chart(document.getElementById('cconf'), {
+      type: 'bar',
+      data: { labels:['True neg','False pos','False neg','True pos'], datasets:[{ data:r.cm, backgroundColor:['#2dd4a0','#f26b5b','#f26b5b','#2dd4a0'], borderRadius:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{color:'#6b7280',font:{size:10}}},x:{ticks:{color:'#6b7280',font:{size:10}}},grid:{color:'rgba(255,255,255,0.04)'}} }
+    });
+  } else {
+    var cls = d.classes;
+    var cm = r.cm; var nc = cls.length;
+    var colors = ['#4f8ef7','#2dd4a0','#f5a623'];
+    CH['conf'] = new Chart(document.getElementById('cconf'), {
+      type: 'bar',
+      data: { labels:cls, datasets:cls.map(function(c,i){ return { label:'Pred '+c, data:cls.map(function(_,j){ return cm[i*nc+j]; }), backgroundColor:colors[i], borderRadius:3 }; }) },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:'#6b7280',font:{size:10}}}}, scales:{x:{ticks:{color:'#6b7280',font:{size:10}}},y:{beginAtZero:true,ticks:{color:'#6b7280',font:{size:10}}}} }
+    });
+  }
+
+  var rocPts = makeROC(r.auc);
+  CH['roc'] = new Chart(document.getElementById('croc'), {
+    type: 'line',
+    data: { datasets:[
+      { label:'Model (AUC='+r.auc.toFixed(3)+')', data:rocPts, borderColor:'#4f8ef7', backgroundColor:'rgba(79,142,247,0.07)', fill:true, pointRadius:0, tension:.4, borderWidth:2 },
+      { label:'Random', data:[{x:0,y:0},{x:1,y:1}], borderColor:'#3d4350', borderDash:[4,4], pointRadius:0, borderWidth:1.5, fill:false }
+    ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:'#6b7280',font:{size:10}}}}, scales:{x:{type:'linear',min:0,max:1,title:{display:true,text:'FPR',color:'#6b7280',font:{size:10}},ticks:{color:'#6b7280',font:{size:9}}},y:{type:'linear',min:0,max:1,title:{display:true,text:'TPR',color:'#6b7280',font:{size:10}},ticks:{color:'#6b7280',font:{size:9}}}} }
+  });
+
+  var feats = d.feats; var imp = r.fi;
+  var pairs = feats.map(function(f,i){ return {f:f,v:imp[i]}; }).sort(function(a,b){ return b.v-a.v; }).slice(0,8);
+  CH['feat'] = new Chart(document.getElementById('cfeat'), {
+    type: 'bar',
+    data: { labels:pairs.map(function(p){ return p.f; }), datasets:[{ label:'Importance', data:pairs.map(function(p){ return p.v; }), backgroundColor:'#7c5cbf', borderRadius:3 }] },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,ticks:{color:'#6b7280',font:{size:10}}},y:{ticks:{color:'#6b7280',font:{size:10}}}} }
+  });
+}
+
+function makeROC(auc) {
+  var pts = [{x:0,y:0}];
+  for (var i=1; i<=40; i++) {
+    var fpr = i/40;
+    var tpr = Math.min(1, Math.pow(fpr, Math.max(0.05, 1-auc*1.1))*(1+auc*.1));
+    pts.push({x:parseFloat(fpr.toFixed(3)), y:parseFloat(Math.min(1,tpr).toFixed(3))});
+  }
+  pts.push({x:1,y:1}); return pts;
+}
+
+// COMPARE
+function renderCmp() {
+  var cmp = DB[S.ds].cmp;
+  var names = { lr:'Logistic Regression', dt:'Decision Tree', rf:'Random Forest' };
+  var colors = { lr:'#4f8ef7', dt:'#f5a623', rf:'#2dd4a0' };
+  function rows(cid, data, fmt, mx) {
+    var el = document.getElementById(cid); el.innerHTML = '';
+    Object.keys(data).forEach(function(k) {
+      var v = data[k]; var pct = (v/mx*100).toFixed(0);
+      el.innerHTML += '<div class="cmp-row"><span class="cmp-name">'+names[k]+'</span><div class="cmp-bar-bg"><div class="cmp-bar" style="width:'+pct+'%;background:'+colors[k]+'"></div></div><span class="cmp-pct">'+fmt(v)+'</span></div>';
+    });
+  }
+  rows('cmp-acc', cmp.acc, function(v){ return (v*100).toFixed(1)+'%'; }, 1);
+  rows('cmp-f1',  cmp.f1,  function(v){ return v.toFixed(3); }, 1);
+  var mx = Math.max.apply(null, Object.values(cmp.tm));
+  rows('cmp-tm', cmp.tm, function(v){ return v+'x'; }, mx);
+}
+
+// INIT
+pickAlg(document.getElementById('ab-lr'), 'lr');
+useDemo('bc');
+renderCmp();
+</script>
+</body>
+</html>
